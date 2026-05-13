@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ROOT -->
+    <menuitem id="menu_finance_root"
+              name="Finance"
+              sequence="10"
+              web_icon="projet_fin_etude,static/description/icon.png"/>
+
+    <!-- DASHBOARD -->
+    <menuitem id="menu_finance_dashboard"
+              name="Tableau de Bord"
+              parent="menu_finance_root"
+              action="action_finance_dashboard"
+              sequence="1"/>
+
+    <!-- ENCASHMENTS -->
+    <menuitem id="menu_finance_encaissement_root"
+              name="Encaissements"
+              parent="menu_finance_root"
+              sequence="2"/>
+
+    <menuitem id="menu_finance_encaissement_list"
+              name="Tous les encaissements"
+              parent="menu_finance_encaissement_root"
+              action="action_encaissement"
+              sequence="1"/>
+
+    <!-- DECAISSMENTS -->
+    <menuitem id="menu_finance_decaissement_root"
+              name="Décaissements"
+              parent="menu_finance_root"
+              sequence="3"/>
+
+    <menuitem id="menu_finance_decaissement_list"
+              name="Tous les décaissements"
+              parent="menu_finance_decaissement_root"
+              action="action_supplier_payment"
+              sequence="1"/>
+
+    <!-- CASH FLOW -->
+    <menuitem id="menu_cashflow"
+              name="Flux de Trésorerie"
+              parent="menu_finance_root"
+              action="action_cash_flow"
+              sequence="4"/>
+
+    <!-- RECONCILIATION -->
+    <menuitem id="menu_reconciliation"
+              name="Rapprochements"
+              parent="menu_finance_root"
+              action="action_reconciliation"
+              sequence="5"/>
+
+    <!-- ALERTS -->
+    <menuitem id="menu_alerts"
+              name="Alertes"
+              parent="menu_finance_root"
+              action="action_payment_alert"
+              sequence="6"/>
+
+    <!-- HISTORIQUE TRANSACTIONS -->
+    <menuitem id="menu_transaction_history"
+              name="Historique transactions"
+              parent="menu_finance_root"
+              action="action_transaction_history"
+              sequence="7"/>
+
+    <!-- SOLDES CLIENTS -->
+    <menuitem id="menu_client_balance"
+              name="Soldes Clients"
+              parent="menu_finance_root"
+              action="action_client_balance"
+              sequence="8"/>
+
+</odoo>

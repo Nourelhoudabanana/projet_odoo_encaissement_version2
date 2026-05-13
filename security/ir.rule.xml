@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Règle: Comptable ne peut pas modifier les paiements validés -->
+    <record id="rule_encaissement_no_edit_paid" model="ir.rule">
+        <field name="name">Comptable: ne peut pas modifier les paiements encaissés ou annulés</field>
+        <field name="model_id" ref="model_encaissement_payment"/>
+        <field name="groups" eval="[(4, ref('projet_fin_etude.group_comptable'))]"/>
+        <field name="domain_force">[('state', 'in', ['draft', 'confirmed'])]</field>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- Règle: Comptable ne peut pas modifier les décaissements validés -->
+    <record id="rule_supplier_no_edit_paid" model="ir.rule">
+        <field name="name">Comptable: ne peut pas modifier les décaissements payés ou annulés</field>
+        <field name="model_id" ref="model_supplier_payment"/>
+        <field name="groups" eval="[(4, ref('projet_fin_etude.group_comptable'))]"/>
+        <field name="domain_force">[('state', 'in', ['draft', 'confirmed'])]</field>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- Direction: accès complet à tout (pas de restriction) -->
+    <record id="rule_encaissement_direction_full" model="ir.rule">
+        <field name="name">Direction: accès complet encaissements</field>
+        <field name="model_id" ref="model_encaissement_payment"/>
+        <field name="groups" eval="[(4, ref('projet_fin_etude.group_direction'))]"/>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_supplier_direction_full" model="ir.rule">
+        <field name="name">Direction: accès complet décaissements</field>
+        <field name="model_id" ref="model_supplier_payment"/>
+        <field name="groups" eval="[(4, ref('projet_fin_etude.group_direction'))]"/>
+        <field name="global" eval="True"/>
+    </record>
+</odoo>

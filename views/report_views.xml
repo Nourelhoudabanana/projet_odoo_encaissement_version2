@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Wizard génération rapport -->
+    <record id="view_payment_report_wizard" model="ir.ui.view">
+        <field name="name">payment.report.wizard.form</field>
+        <field name="model">payment.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Générer un rapport">
+                <group>
+                    <field name="report_type" widget="radio"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                </group>
+                <footer>
+                    <button name="action_generate_report" string="Générer PDF" type="object" class="btn-primary"/>
+                    <button string="Annuler" class="btn-default" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_payment_report_wizard" model="ir.actions.act_window">
+        <field name="name">Générer rapport</field>
+        <field name="res_model">payment.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Template rapport PDF -->
+    <record id="report_payment_pdf" model="ir.actions.report">
+        <field name="name">Rapport Paiements</field>
+        <field name="model">payment.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">projet_fin_etude.report_payment_template</field>
+        <field name="report_file">projet_fin_etude.report_payment_template</field>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Template QWeb -->
+    <template id="report_payment_template">
+        <t t-foreach="docs" t-as="doc">
+            <div class="page">
+                <h2><t t-esc="title"/></h2>
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Référence</th>
+                            <th>Client/Fournisseur</th>
+                            <th>Montant</th>
+                            <th>Date</th>
+                            <th>État</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="docs" t-as="line">
+                            <td><span t-field="line.reference"/></td>
+                            <td><span t-field="line.partner_id"/></td>
+                            <td><span t-field="line.amount"/> €</td>
+                            <td><span t-field="line.date"/></td>
+                            <td><span t-field="line.state"/></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2"><strong>Total</strong></td>
+                            <td><strong><t t-esc="total"/> €</strong></td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <p>Généré le <t t-esc="fields.Date.today()"/></p>
+            </div>
+        </t>
+    </template>
+
+</odoo>
+
+

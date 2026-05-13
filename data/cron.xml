@@ -1,0 +1,13 @@
+<odoo>
+
+    <record id="ir_cron_overdue_check" model="ir.cron">
+        <field name="name">Check Overdue Payments</field>
+        <field name="model_id" ref="model_encaissement_payment"/>
+        <field name="state">code</field>
+        <field name="code">model._check_overdue()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+    </record>
+
+</odoo>

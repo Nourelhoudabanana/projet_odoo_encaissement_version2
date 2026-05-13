@@ -1,0 +1,16 @@
+<odoo>
+
+    <template id="report_invoice_document">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2>Invoice Report</h2>
+
+                <p><strong>Customer:</strong> <t t-esc="doc.partner_id.name"/></p>
+                <p><strong>Total:</strong> <t t-esc="doc.amount_total"/></p>
+                <p><strong>Remaining:</strong> <t t-esc="doc.amount_residual"/></p>
+
+            </div>
+        </t>
+    </template>
+
+</odoo>

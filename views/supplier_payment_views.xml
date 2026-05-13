@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_supplier_payment_list" model="ir.ui.view">
+        <field name="name">supplier.payment.list</field>
+        <field name="model">supplier.payment</field>
+        <field name="arch" type="xml">
+            <list string="Décaissements" decoration-danger="state == 'cancel'" decoration-success="state == 'paid'" decoration-warning="state == 'draft'">
+   
+                <field name="reference"/>
+                <field name="partner_id"/>
+                <field name="amount" sum="Total"/>
+                <field name="payment_method"/>
+                <field name="date"/>
+                <field name="state" widget="badge"/>
+                <field name="invoice_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_supplier_payment_form" model="ir.ui.view">
+        <field name="name">supplier.payment.form</field>
+        <field name="model">supplier.payment</field>
+        <field name="arch" type="xml">
+            <form string="Décaissement">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirmer"
+                            class="btn-primary" invisible="state != 'draft'"
+                            confirm="Confirmer ce décaissement ?"/>
+                    <button name="action_paid" type="object" string="Marquer comme Payé"
+                            class="btn-success" invisible="state != 'confirmed'"
+                            confirm="Marquer ce décaissement comme effectué ?"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            class="btn-danger" invisible="state == 'cancel'"
+                            confirm="Annuler ce décaissement ?"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,paid"/>
+                </header>
+
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="reference" readonly="1"/>
+                            <field name="name"/>
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="amount"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="payment_method" widget="radio"/>
+                            <field name="check_number" invisible="payment_method != 'check'"/>
+                            <field name="bank_reference" invisible="payment_method != 'bank'"/>
+                            <field name="journal_id"/>
+                            <field name="invoice_id" domain="[('move_type', 'in', ['in_invoice', 'in_refund']), ('partner_id', '=', partner_id)]"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Historique">
+                            <field name="message_ids" widget="mail_thread"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_supplier_payment_search" model="ir.ui.view">
+        <field name="name">supplier.payment.search</field>
+        <field name="model">supplier.payment</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher un décaissement">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <filter name="draft" string="Brouillon" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmés" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="paid" string="Payés" domain="[('state', '=', 'paid')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_supplier_payment" model="ir.actions.act_window">
+        <field name="name">Décaissements</field>
+        <field name="res_model">supplier.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_supplier_payment_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez vos premiers décaissements fournisseurs
+            </p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,10 @@
+<odoo>
+
+    <record id="finance_dashboard_record"
+            model="finance.dashboard">
+
+        <field name="name">Main Dashboard</field>
+
+    </record>
+
+</odoo>

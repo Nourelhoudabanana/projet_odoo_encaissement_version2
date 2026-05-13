@@ -1,0 +1,13 @@
+<odoo>
+
+    <record id="rule_encaissement_comptable" model="ir.rule">
+        <field name="name">Encaissement Comptable Only</field>
+        <field name="model_id" ref="model_encaissement_payment"/>
+        <field name="groups" eval="[(4, ref('group_comptable'))]"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+</odoo>

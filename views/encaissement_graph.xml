@@ -1,0 +1,24 @@
+<odoo>
+
+    <record id="view_encaissement_graph"
+            model="ir.ui.view">
+
+        <field name="name">encaissement.graph</field>
+
+        <field name="model">encaissement.payment</field>
+
+        <field name="arch" type="xml">
+
+            <graph string="Encaissement Analysis">
+
+                <field name="partner_id"/>
+
+                <field name="amount" type="measure"/>
+
+            </graph>
+
+        </field>
+
+    </record>
+
+</odoo>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_client_balance_list" model="ir.ui.view">
+        <field name="name">client.balance.list</field>
+        <field name="model">client.balance</field>
+        <field name="arch" type="xml">
+            <list string="Soldes Clients" decoration-danger="balance > 0" decoration-success="balance == 0">
+                <field name="client_name"/>
+                <field name="balance" widget="monetary" sum="Total"/>
+                <field name="overdue_amount" widget="monetary"/>
+                <field name="last_payment_date"/>
+                <field name="invoice_count"/>
+                <button name="action_view_invoices" type="object" string="Voir factures" icon="fa-list"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_client_balance" model="ir.actions.act_window">
+        <field name="name">Soldes Clients</field>
+        <field name="res_model">client.balance</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Suivez les soldes de vos clients
+            </p>
+        </field>
+    </record>
+</odoo>

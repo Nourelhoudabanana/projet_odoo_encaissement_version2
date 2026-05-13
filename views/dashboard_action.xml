@@ -1,0 +1,10 @@
+<odoo>
+
+    
+    <record id="action_finance_dashboard" model="ir.actions.act_window">
+    <field name="name">Finance Dashboard</field>
+    <field name="res_model">finance.dashboard</field>
+    <field name="view_mode">kanban,graph,form</field>
+</record>
+
+</odoo>

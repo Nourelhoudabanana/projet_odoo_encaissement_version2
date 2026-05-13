@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Rapport PDF Encaissements -->
+    <report id="report_encaissement_pdf"
+            string="Rapport Encaissements"
+            model="encaissement.payment"
+            report_type="qweb-pdf"
+            name="projet_fin_etude.report_encaissement_template"
+            file="projet_fin_etude.report_encaissement_template"
+            print_report_name="'Encaissements_%s' % (date.today().strftime('%Y%m%d'))"/>
+
+    <!-- Rapport PDF Décaissements -->
+    <report id="report_decaissement_pdf"
+            string="Rapport Décaissements"
+            model="supplier.payment"
+            report_type="qweb-pdf"
+            name="projet_fin_etude.report_decaissement_template"
+            file="projet_fin_etude.report_decaissement_template"
+            print_report_name="'Decaissements_%s' % (date.today().strftime('%Y%m%d'))"/>
+
+    <!-- Rapport PDF Soldes Clients -->
+    <report id="report_client_balance_pdf"
+            string="Rapport Soldes Clients"
+            model="client.balance"
+            report_type="qweb-pdf"
+            name="projet_fin_etude.report_client_balance_template"
+            file="projet_fin_etude.report_client_balance_template"
+            print_report_name="'Soldes_Clients_%s' % (date.today().strftime('%Y%m%d'))"/>
+</odoo>

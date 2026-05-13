@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_encaissement,access_encaissement,model_encaissement_payment,base.group_user,1,1,1,1
+access_supplier,access_supplier,model_supplier_payment,base.group_user,1,1,1,1
+access_dashboard,access_dashboard,model_finance_dashboard,base.group_user,1,1,1,1
+access_cash_flow,access_cash_flow,model_finance_cash_flow,base.group_user,1,1,1,1
+access_reconciliation,access_reconciliation,model_finance_reconciliation,base.group_user,1,1,1,1
+access_payment_alert,access_payment_alert,model_payment_alert,base.group_user,1,1,1,1
+access_payment_register_wizard,access_payment_register_wizard,model_payment_register_wizard,base.group_user,1,1,1,1
+access_transaction_history,access_transaction_history,model_transaction_history,base.group_user,1,1,1,1
+access_client_balance,access_client_balance,model_client_balance,base.group_user,1,1,1,1
+access_dashboard_monthly,access_dashboard_monthly,model_dashboard_monthly_data,base.group_user,1,1,1,1
+access_dashboard_payment,access_dashboard_payment,model_dashboard_payment_method,base.group_user,1,1,1,1
+access_dashboard_balance,access_dashboard_balance,model_dashboard_balance_history,base.group_user,1,1,1,1
