@@ -11,95 +11,182 @@
                 </header>
                 
                 <sheet>
-                    <div class="alert alert-info" style="margin-bottom:10px;">
-                        <strong>📅 Données de l'année en cours</strong>
-                    </div>
-
-                    <!-- LIGNE 1 : 4 CARTES KPI -->
-                    <div class="o_horizontal_container" style="margin-bottom:20px;">
-                        <div style="flex:1; margin:5px; padding:20px; background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); border-radius:15px; color:white;">
-                            <div style="font-size:14px; opacity:0.8;">💰 TOTAL ENCAISSEMENTS</div>
-                            <div style="font-size:32px; font-weight:bold;"><field name="total_encaissement" widget="monetary"/></div>
-                        </div>
-                        <div style="flex:1; margin:5px; padding:20px; background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%); border-radius:15px; color:white;">
-                            <div style="font-size:14px; opacity:0.8;">💸 TOTAL DÉCAISSEMENTS</div>
-                            <div style="font-size:32px; font-weight:bold;"><field name="total_decaissement" widget="monetary"/></div>
-                        </div>
-                        <div style="flex:1; margin:5px; padding:20px; background:linear-gradient(135deg,#4facfe 0%,#00f2fe 100%); border-radius:15px; color:white;">
-                            <div style="font-size:14px; opacity:0.8;">⚖️ TRÉSORERIE NETTE</div>
-                            <div style="font-size:32px; font-weight:bold;"><field name="balance" widget="monetary"/></div>
-                        </div>
-                        <div style="flex:1; margin:5px; padding:20px; background:linear-gradient(135deg,#43e97b 0%,#38f9d7 100%); border-radius:15px; color:white;">
-                            <div style="font-size:14px; opacity:0.8;">📈 SANTÉ FINANCIÈRE</div>
-                            <div style="font-size:28px; font-weight:bold;"><field name="payment_health"/></div>
-                            <div style="font-size:12px;"><field name="encaissement_ratio"/>% recouvrement</div>
+                    <!-- ENTÊTE SOBRE -->
+                    <div style="background-color: #1a2634; border-radius: 8px; padding: 20px; margin-bottom: 20px; color: white;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h1 style="margin: 0; font-size: 22px; font-weight: 500;">Tableau de Bord Financier</h1>
+                                <p style="margin: 8px 0 0 0; opacity: 0.7; font-size: 12px;">Suivi des encaissements et de la trésorerie</p>
+                            </div>
+                            <div>
+                                <span style="font-size: 12px; opacity: 0.7;">Direction</span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- STATISTIQUES FACTURES -->
-                    <group col="2" style="margin-bottom:20px;">
+                    <!-- LIGNE 1: 4 CARTES KPI -->
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
                         
-                        <group string="📋 STATUT DES FACTURES" style="border:1px solid #e0e0e0; border-radius:10px; margin:5px; padding:15px;">
-                            <div style="display:flex; justify-content:space-around; text-align:center;">
-                                <div>
-                                    <div style="font-size:36px; font-weight:bold; color:#43e97b;"><field name="paid_invoices"/></div>
-                                    <div>Payées ✅</div>
-                                </div>
-                                <div>
-                                    <div style="font-size:36px; font-weight:bold; color:#f6d365;"><field name="partial_invoices"/></div>
-                                    <div>Partielles 🟡</div>
-                                </div>
-                                <div>
-                                    <div style="font-size:36px; font-weight:bold; color:#fa709a;"><field name="unpaid_invoices"/></div>
-                                    <div>Impayées 🔴</div>
-                                </div>
+                        <!-- CARTE 1: ENCAISSEMENTS -->
+                        <div style="background: white; border-radius: 8px; padding: 16px; border: 1px solid #e0e5ec; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                <span style="font-size: 12px; color: #5b6e8c; text-transform: uppercase; letter-spacing: 0.5px;">Encaissements</span>
+                                <span style="font-size: 20px;">💰</span>
                             </div>
-                            <div style="margin-top:15px; text-align:center;">
-                                <strong>Total:</strong> <field name="total_invoices"/> factures
+                            <div style="font-size: 28px; font-weight: 600; color: #1a2634;">
+                                <field name="total_encaissements" widget="monetary"/>
                             </div>
-                        </group>
-
-                        <group string="⚠️ FACTURES EN RETARD" style="border:1px solid #e0e0e0; border-radius:10px; margin:5px; padding:15px; text-align:center;">
-                            <div style="font-size:48px; font-weight:bold; color:#dc3545;"><field name="overdue_count"/></div>
-                            <div>factures en retard</div>
-                            <div style="margin-top:15px; font-size:24px; color:#dc3545;">
-                                <field name="overdue_amount" widget="monetary"/>
-                            </div>
-                            <div>montant total en retard</div>
-                        </group>
-                    </group>
-
-                    <!-- STATS PAIEMENTS -->
-                    <group string="💳 DÉTAIL DES PAIEMENTS" style="border:1px solid #e0e0e0; border-radius:10px; margin:5px; padding:15px;">
-                        <div style="display:flex; justify-content:space-around; text-align:center;">
-                            <div>
-                                <div style="font-size:24px; font-weight:bold;"><field name="cash_payments" widget="monetary"/></div>
-                                <div>Espèces</div>
-                            </div>
-                            <div>
-                                <div style="font-size:24px; font-weight:bold;"><field name="check_payments" widget="monetary"/></div>
-                                <div>Chèque</div>
-                            </div>
-                            <div>
-                                <div style="font-size:24px; font-weight:bold;"><field name="bank_payments" widget="monetary"/></div>
-                                <div>Virement</div>
+                            <div style="margin-top: 8px; font-size: 11px; color: #7a8cae;">
+                                <span style="color: #2ecc71;">▲</span> <field name="encaissements_mois" widget="monetary"/> ce mois
                             </div>
                         </div>
-                        <div style="margin-top:15px; text-align:center;">
-                            <strong><field name="total_payments"/> paiements au total</strong>
+
+                        <!-- CARTE 2: DÉCAISSEMENTS -->
+                        <div style="background: white; border-radius: 8px; padding: 16px; border: 1px solid #e0e5ec;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                <span style="font-size: 12px; color: #5b6e8c; text-transform: uppercase; letter-spacing: 0.5px;">Décaissements</span>
+                                <span style="font-size: 20px;">📤</span>
+                            </div>
+                            <div style="font-size: 28px; font-weight: 600; color: #1a2634;">
+                                <field name="total_decaissements" widget="monetary"/>
+                            </div>
+                            <div style="margin-top: 8px; font-size: 11px; color: #7a8cae;">
+                                <span style="color: #e74c3c;">▼</span> <field name="decaissements_mois" widget="monetary"/> ce mois
+                            </div>
                         </div>
-                    </group>
 
-                    <!-- ENCAISSEMENTS MENSUELS (affichage en liste) -->
-                    <group string="📊 ENCAISSEMENTS MENSUELS" style="margin-top:20px;">
-                        <field name="monthly_income_ids" nolabel="1">
-                            <list editable="bottom">
-                                <field name="name"/>
-                                <field name="amount" widget="monetary" sum="Total"/>
-                            </list>
-                        </field>
-                    </group>
+                        <!-- CARTE 3: TRÉSORERIE NETTE -->
+                        <div style="background: white; border-radius: 8px; padding: 16px; border: 1px solid #e0e5ec;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                <span style="font-size: 12px; color: #5b6e8c; text-transform: uppercase; letter-spacing: 0.5px;">Trésorerie Nette</span>
+                                <span style="font-size: 20px;">💵</span>
+                            </div>
+                            <div style="font-size: 28px; font-weight: 600; color: #1a2634;">
+                                <field name="tresorerie_nette" widget="monetary"/>
+                            </div>
+                            <div style="margin-top: 8px; font-size: 11px; color: #7a8cae;">
+                                Solde disponible
+                            </div>
+                        </div>
 
+                        <!-- CARTE 4: SANTÉ FINANCIÈRE -->
+                        <div style="background: white; border-radius: 8px; padding: 16px; border: 1px solid #e0e5ec;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                <span style="font-size: 12px; color: #5b6e8c; text-transform: uppercase; letter-spacing: 0.5px;">Recouvrement</span>
+                                <span style="font-size: 20px;">📊</span>
+                            </div>
+                            <div style="font-size: 28px; font-weight: 600; color: #1a2634;">
+                                <field name="taux_recouvrement"/>%
+                            </div>
+                            <div style="margin-top: 8px; font-size: 11px; color: #7a8cae;">
+                                <field name="nb_factures_payees"/> factures payées
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LIGNE 2: CRÉANCES ET TOP CLIENTS -->
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px;">
+                        
+                        <!-- BLOC CRÉANCES -->
+                        <div style="background: white; border-radius: 8px; border: 1px solid #e0e5ec;">
+                            <div style="padding: 14px 16px; border-bottom: 1px solid #eef2f6;">
+                                <h3 style="margin: 0; font-size: 14px; font-weight: 600; color: #1a2634;">Créances Clients</h3>
+                            </div>
+                            <div style="padding: 16px;">
+                                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f2f5;">
+                                    <span style="color: #5b6e8c;">Total créances</span>
+                                    <strong style="color: #1a2634;"><field name="total_creances" widget="monetary"/></strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f2f5;">
+                                    <span style="color: #5b6e8c;">Dont en retard</span>
+                                    <strong style="color: #e74c3c;"><field name="creances_retard" widget="monetary"/></strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+                                    <span style="color: #5b6e8c;">Taux de retard</span>
+                                    <strong><field name="taux_retard"/>%</strong>
+                                </div>
+                                <div style="margin-top: 16px;">
+                                    <button name="action_view_factures_impayees" type="object" string="Consulter les factures" class="btn-secondary" style="width: 100%;"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BLOC TOP CLIENTS -->
+                        <div style="background: white; border-radius: 8px; border: 1px solid #e0e5ec;">
+                            <div style="padding: 14px 16px; border-bottom: 1px solid #eef2f6;">
+                                <h3 style="margin: 0; font-size: 14px; font-weight: 600; color: #1a2634;">Top 5 Clients</h3>
+                            </div>
+                            <div style="padding: 0;">
+                                <field name="top_clients_ids" nolabel="1">
+                                    <list style="border: none;" create="false" delete="false" edit="false">
+                                        <field name="client_name" width="60%"/>
+                                        <field name="montant" widget="monetary" width="40%"/>
+                                    </list>
+                                </field>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LIGNE 3: ÉVOLUTION ET RÉPARTITION -->
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px;">
+                        
+                        <!-- BLOC ENCAISSEMENTS MENSUELS -->
+                        <div style="background: white; border-radius: 8px; border: 1px solid #e0e5ec;">
+                            <div style="padding: 14px 16px; border-bottom: 1px solid #eef2f6;">
+                                <h3 style="margin: 0; font-size: 14px; font-weight: 600; color: #1a2634;">Encaissements Mensuels</h3>
+                            </div>
+                            <div style="padding: 0;">
+                                <field name="encaissements_mensuels_ids" nolabel="1">
+                                    <list style="border: none;" create="false" delete="false" edit="false">
+                                        <field name="mois" width="50%"/>
+                                        <field name="montant" widget="monetary" width="50%"/>
+                                    </list>
+                                </field>
+                            </div>
+                        </div>
+
+                        <!-- BLOC RÉPARTITION PAIEMENTS -->
+                        <div style="background: white; border-radius: 8px; border: 1px solid #e0e5ec;">
+                            <div style="padding: 14px 16px; border-bottom: 1px solid #eef2f6;">
+                                <h3 style="margin: 0; font-size: 14px; font-weight: 600; color: #1a2634;">Mode de Paiement</h3>
+                            </div>
+                            <div style="padding: 0;">
+                                <field name="repartition_paiements_ids" nolabel="1">
+                                    <list style="border: none;" create="false" delete="false" edit="false">
+                                        <field name="mode" width="50%"/>
+                                        <field name="montant" widget="monetary" width="50%"/>
+                                    </list>
+                                </field>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LIGNE 4: ALERTES -->
+                    <div style="background: white; border-radius: 8px; border: 1px solid #e0e5ec; margin-bottom: 24px;">
+                        <div style="padding: 14px 16px; border-bottom: 1px solid #eef2f6;">
+                            <h3 style="margin: 0; font-size: 14px; font-weight: 600; color: #e74c3c;">Alertes</h3>
+                        </div>
+                        <div style="padding: 0;">
+                            <field name="alertes_ids" nolabel="1">
+                                <list style="border: none;" create="false" delete="false" edit="false">
+                                    <field name="message" width="100%"/>
+                                </list>
+                            </field>
+                        </div>
+                    </div>
+
+                    <!-- ACTIONS RAPIDES -->
+                    <div style="background: #f8fafd; border-radius: 8px; padding: 12px 16px; display: flex; gap: 12px; flex-wrap: wrap; border: 1px solid #eef2f6;">
+                        <button name="action_view_encaissements" type="object" string="Encaissements" class="btn-primary"/>
+                        <button name="action_view_decaissements" type="object" string="Décaissements" class="btn-primary"/>
+                        <button name="%(action_reconciliation)d" type="action" string="Rapprochement" class="btn-secondary"/>
+                        <button name="%(action_payment_alert)d" type="action" string="Alertes" class="btn-secondary"/>
+                    </div>
+
+                    <!-- FOOTER -->
+                    <div style="text-align: center; padding: 12px; margin-top: 16px; border-top: 1px solid #eef2f6; color: #7a8cae; font-size: 10px;">
+                        Données actualisées en temps réel
+                    </div>
                 </sheet>
             </form>
         </field>

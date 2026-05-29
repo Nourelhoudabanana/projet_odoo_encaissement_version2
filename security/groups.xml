@@ -1,13 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="group_comptable" model="res.groups">
-        <field name="name">Comptable</field>
+    <!-- Groupe Admin - Accès total -->
+    <record id="group_finance_admin" model="res.groups">
+        <field name="name">Finance - Administrateur</field>
         <field name="category_id" ref="base.module_category_hidden"/>
     </record>
 
-    <record id="group_direction" model="res.groups">
-        <field name="name">Direction</field>
+    <!-- Groupe Comptable - Accès complet sans dashboard -->
+    <record id="group_finance_comptable" model="res.groups">
+        <field name="name">Finance - Comptable</field>
         <field name="category_id" ref="base.module_category_hidden"/>
-        <field name="implied_ids" eval="[(4, ref('group_comptable'))]"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Groupe Direction - Accès lecture seule au dashboard uniquement -->
+    <record id="group_finance_direction" model="res.groups">
+        <field name="name">Finance - Direction</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
     </record>
 </odoo>

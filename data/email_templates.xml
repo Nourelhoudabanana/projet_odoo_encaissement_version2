@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- Template email rappel de paiement -->
+        <record id="email_reminder_template" model="mail.template">
+            <field name="name">Rappel de paiement</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="subject">Rappel : Facture ${object.name}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p>Bonjour,</p>
+                    <p>Nous vous rappelons que votre facture ${object.name} d'un montant de ${object.remaining_amount} € arrive à échéance.</p>
+                    <p>Cordialement,</p>
+                </div>
+            </field>
+            <field name="email_to">${object.partner_id.email}</field>
+        </record>
+
+    </data>
+</odoo>

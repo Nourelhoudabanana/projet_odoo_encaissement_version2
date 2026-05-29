@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Template rapport Soldes Clients - Calcul à la volée -->
+    <template id="report_client_balance_template">
+        <t t-call="web.html_container">
+            <t t-set="clients" t-value="env['res.partner'].search([('is_company', '=', True)])"/>
+            
+            <!-- Calculer les soldes pour chaque client -->
+            <t t-set="client_balances" t-value="[]"/>
+            <t t-foreach="clients" t-as="client">
+                <t t-set="invoices" t-value="env['account.move'].search([
+                    ('move_type', '=', 'out_invoice'),
+                    ('partner_id', '=', client.id),
+                    ('payment_state', 'in', ['not_paid', 'partial'])
+                ])"/>
+                <t t-set="balance" t-value="sum(invoices.mapped('amount_residual'))"/>
+                <t t-set="overdue" t-value="0.0"/>
+                <t t-foreach="invoices" t-as="inv">
+                    <t t-if="inv.invoice_date_due and inv.invoice_date_due &lt; time.strftime('%Y-%m-%d')">
+                        <t t-set="overdue" t-value="overdue + inv.amount_residual"/>
+                    </t>
+                </t>
+                <t t-set="last_payment" t-value="env['encaissement.payment'].search([
+                    ('partner_id', '=', client.id),
+                    ('state', '=', 'paid')
+                ], order='date desc', limit=1)"/>
+                
+                <!-- Ajouter uniquement si solde > 0 -->
+                <t t-if="balance > 0">
+                    <t t-set="client_balances" t-value="client_balances + [{
+                        'client_name': client.name,
+                        'balance': balance,
+                        'overdue_amount': overdue,
+                        'last_payment_date': last_payment.date if last_payment else False,
+                        'invoice_count': len(invoices)
+                    }]"/>
+                </t>
+            </t>
+            
+            <div class="page">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h2 style="text-align: center; color: #3498db;">Rapport des Soldes Clients</h2>
+                        <hr/>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <p><strong>Date d'édition :</strong> <t t-esc="time.strftime('%d/%m/%Y %H:%M')"/></p>
+                        <p><strong>Nombre de clients avec solde :</strong> <t t-esc="len(client_balances)"/></p>
+                    </div>
+                </div>
+                
+                <t t-if="not client_balances">
+                    <div class="alert alert-warning" style="padding: 15px; background-color: #fcf8e3; border: 1px solid #faebcc;">
+                        <p>⚠️ Aucun client avec solde impayé trouvé.</p>
+                        <p>Tous les clients ont payé leurs factures ou aucune facture n'a été créée.</p>
+                    </div>
+                </t>
+                
+                <t t-if="client_balances">
+                    <table class="table table-condensed" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background-color: #3498db; color: white;">
+                                <th style="padding: 10px; border: 1px solid #ddd;">Client</th>
+                                <th style="padding: 10px; border: 1px solid #ddd;">Solde dû</th>
+                                <th style="padding: 10px; border: 1px solid #ddd;">Montant en retard</th>
+                                <th style="padding: 10px; border: 1px solid #ddd;">Dernier paiement</th>
+                                <th style="padding: 10px; border: 1px solid #ddd;">Nb factures</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="client_balances" t-as="balance">
+                                <td><t t-esc="balance['client_name']"/></td>
+                                <td style="text-align: right; padding: 8px; border: 1px solid #ddd;">
+                                    <strong><t t-esc="'{:,.2f} €'.format(balance['balance'])"/></strong>
+                                </td>
+                                <td style="text-align: right; padding: 8px; border: 1px solid #ddd; color: #e74c3c;">
+                                    <t t-if="balance['overdue_amount'] > 0">
+                                        <strong><t t-esc="'{:,.2f} €'.format(balance['overdue_amount'])"/></strong>
+                                    </t>
+                                    <t t-else="">
+                                        <t t-esc="'{:,.2f} €'.format(balance['overdue_amount'])"/>
+                                    </t>
+                                </td>
+                                <td style="padding: 8px; border: 1px solid #ddd;">
+                                    <t t-esc="balance['last_payment_date'] or 'Aucun'"/>
+                                </td>
+                                <td style="text-align: center; padding: 8px; border: 1px solid #ddd;">
+                                    <t t-esc="balance['invoice_count']"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color: #f8f9fa; font-weight: bold;">
+                                <td style="padding: 10px; text-align: right;">TOTAUX :</td>
+                                <td style="padding: 10px; text-align: right;">
+                                    <t t-esc="'{:,.2f} €'.format(sum(client_balances, attribute='balance'))"/>
+                                </td>
+                                <td style="padding: 10px; text-align: right;">
+                                    <t t-esc="'{:,.2f} €'.format(sum(client_balances, attribute='overdue_amount'))"/>
+                                </td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </t>
+            </div>
+        </t>
+    </template>
+
+</odoo>

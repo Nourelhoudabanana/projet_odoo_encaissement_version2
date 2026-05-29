@@ -18,5 +18,14 @@
             <field name="padding">5</field>
             <field name="company_id" eval="False"/>
         </record>
+
+        <!-- Séquence pour rapprochements -->
+        <record id="seq_finance_reconciliation" model="ir.sequence">
+            <field name="name">Finance Reconciliation</field>
+            <field name="code">finance.reconciliation</field>
+            <field name="prefix">RAP/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
     </data>
 </odoo>

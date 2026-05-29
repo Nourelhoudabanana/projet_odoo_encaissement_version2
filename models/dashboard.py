@@ -4,183 +4,328 @@ from collections import defaultdict
 
 class FinanceDashboard(models.Model):
     _name = 'finance.dashboard'
-    _description = 'Finance Dashboard'
+    _description = 'Tableau de Bord Financier Direction'
     _rec_name = 'name'
 
     name = fields.Char(default="Tableau de Bord Financier", readonly=True)
     
-    # Champs pour les graphiques (Many2many)
-    monthly_income_ids = fields.Many2many('dashboard.monthly.data', compute='_compute_graph_data', string="Encaissements mensuels")
-    payment_method_ids = fields.Many2many('dashboard.payment.method', compute='_compute_graph_data', string="Mode de paiement")
-    balance_history_ids = fields.Many2many('dashboard.balance.history', compute='_compute_graph_data', string="Historique solde")
+    # ========== INDICATEURS CLÉS (KPIs) ==========
+    # Encaissements
+    total_encaissements = fields.Float(compute='_compute_kpis', string="Total Encaissements")
+    encaissements_mois = fields.Float(compute='_compute_kpis', string="Encaissements du Mois")
+    encaissements_jour = fields.Float(compute='_compute_kpis', string="Encaissements du Jour")
+    nb_encaissements = fields.Integer(compute='_compute_kpis', string="Nombre d'encaissements")
     
-    # Indicateurs principaux
-    total_encaissement = fields.Float(compute='_compute_kpis', string="Total Encaissements")
-    total_decaissement = fields.Float(compute='_compute_kpis', string="Total Décaissements")
-    balance = fields.Float(compute='_compute_kpis', string="Trésorerie Nette")
-    overdue_count = fields.Integer(compute='_compute_kpis', string="Factures en Retard")
-    overdue_amount = fields.Float(compute='_compute_kpis', string="Montant en Retard")
-    encaissement_ratio = fields.Float(compute='_compute_kpis', string="Taux de Recouvrement")
+    # Décaissements
+    total_decaissements = fields.Float(compute='_compute_kpis', string="Total Décaissements")
+    decaissements_mois = fields.Float(compute='_compute_kpis', string="Décaissements du Mois")
+    nb_decaissements = fields.Integer(compute='_compute_kpis', string="Nombre de décaissements")
     
-    payment_health = fields.Selection([
-        ('good', 'Bon'),
-        ('warning', 'Attention'),
-        ('danger', 'Critique'),
+    # Trésorerie
+    tresorerie_nette = fields.Float(compute='_compute_kpis', string="Trésorerie Nette")
+    tresorerie_previsionnelle = fields.Float(compute='_compute_kpis', string="Trésorerie Prévisionnelle")
+    
+    # Créances
+    total_creances = fields.Float(compute='_compute_kpis', string="Créances Clients")
+    creances_retard = fields.Float(compute='_compute_kpis', string="Créances en Retard")
+    nb_factures_impayees = fields.Integer(compute='_compute_kpis', string="Factures Impayées")
+    nb_factures_payees = fields.Integer(compute='_compute_kpis', string="Factures Payées")
+    
+    # Taux
+    taux_recouvrement = fields.Float(compute='_compute_kpis', string="Taux de Recouvrement (%)")
+    taux_retard = fields.Float(compute='_compute_kpis', string="Taux de Créances en Retard (%)")
+    
+    # Santé financière
+    sante_financiere = fields.Selection([
+        ('excellent', 'Excellent'),
+        ('bon', 'Bon'),
+        ('attention', 'Attention'),
+        ('critique', 'Critique'),
     ], compute='_compute_kpis', string="Santé Financière")
     
-    # Statistiques factures
-    total_invoices = fields.Integer(compute='_compute_kpis', string="Total Factures")
-    paid_invoices = fields.Integer(compute='_compute_kpis', string="Factures Payées")
-    partial_invoices = fields.Integer(compute='_compute_kpis', string="Factures Partielles")
-    unpaid_invoices = fields.Integer(compute='_compute_kpis', string="Factures Impayées")
+    # ========== DONNÉES POUR GRAPHIQUES ==========
+    # Encaissements par mois (12 derniers mois)
+    encaissements_mensuels_ids = fields.One2many('dashboard.encaissements.mensuels', 'dashboard_id', string="Encaissements mensuels")
     
-    # Statistiques paiements
-    total_payments = fields.Integer(compute='_compute_kpis', string="Total Paiements")
-    cash_payments = fields.Float(compute='_compute_kpis', string="Paiements Espèces")
-    check_payments = fields.Float(compute='_compute_kpis', string="Paiements Chèque")
-    bank_payments = fields.Float(compute='_compute_kpis', string="Paiements Virement")
-
+    # Répartition par mode de paiement
+    repartition_paiements_ids = fields.One2many('dashboard.repartition.paiements', 'dashboard_id', string="Répartition par mode")
+    
+    # Top 5 clients
+    top_clients_ids = fields.One2many('dashboard.top.clients', 'dashboard_id', string="Top Clients")
+    
+    # Évolution de la trésorerie
+    evolution_tresorerie_ids = fields.One2many('dashboard.evolution.tresorerie', 'dashboard_id', string="Évolution trésorerie")
+    
+    # Alertes
+    alertes_ids = fields.One2many('dashboard.alertes', 'dashboard_id', string="Alertes")
+    
+    # ========== MÉTHODES DE CALCUL ==========
     @api.depends()
     def _compute_kpis(self):
         for rec in self:
-            # Paiements de l'année en cours
-            current_year = date.today().year
-            enc_payments = self.env['encaissement.payment'].search([
-                ('state', 'in', ['confirmed', 'paid']),
-                ('date', '>=', f'{current_year}-01-01')
+            today = date.today()
+            first_day_month = today.replace(day=1)
+            
+            # Encaissements
+            encaissements = self.env['encaissement.payment'].search([('state', '=', 'paid')])
+            encaissements_mois = self.env['encaissement.payment'].search([
+                ('state', '=', 'paid'),
+                ('date', '>=', first_day_month)
             ])
-            dec_payments = self.env['supplier.payment'].search([
-                ('state', 'in', ['confirmed', 'paid']),
-                ('date', '>=', f'{current_year}-01-01')
+            encaissements_jour = self.env['encaissement.payment'].search([
+                ('state', '=', 'paid'),
+                ('date', '=', today)
             ])
             
-            enc_total = sum(enc_payments.mapped('amount'))
-            dec_total = sum(dec_payments.mapped('amount'))
+            rec.total_encaissements = sum(encaissements.mapped('amount'))
+            rec.encaissements_mois = sum(encaissements_mois.mapped('amount'))
+            rec.encaissements_jour = sum(encaissements_jour.mapped('amount'))
+            rec.nb_encaissements = len(encaissements)
             
-            # Factures de l'année en cours
-            invoices = self.env['account.move'].search([
+            # Décaissements
+            decaissements = self.env['supplier.payment'].search([('state', '=', 'paid')])
+            decaissements_mois = self.env['supplier.payment'].search([
+                ('state', '=', 'paid'),
+                ('date', '>=', first_day_month)
+            ])
+            
+            rec.total_decaissements = sum(decaissements.mapped('amount'))
+            rec.decaissements_mois = sum(decaissements_mois.mapped('amount'))
+            rec.nb_decaissements = len(decaissements)
+            
+            # Trésorerie
+            rec.tresorerie_nette = rec.total_encaissements - rec.total_decaissements
+            
+            # Créances (factures clients non payées)
+            factures_non_payees = self.env['account.move'].search([
                 ('move_type', '=', 'out_invoice'),
-                ('invoice_date', '>=', f'{current_year}-01-01')
+                ('payment_state', 'in', ['not_paid', 'partial'])
             ])
+            rec.total_creances = sum(factures_non_payees.mapped('amount_residual'))
             
-            today = fields.Date.today()
-            overdue = invoices.filtered(lambda i: i.invoice_date_due and i.invoice_date_due < today and i.payment_state in ['not_paid', 'partial'])
+            # Factures en retard
+            factures_retard = factures_non_payees.filtered(
+                lambda i: i.invoice_date_due and i.invoice_date_due < today
+            )
+            rec.creances_retard = sum(factures_retard.mapped('amount_residual'))
+            rec.nb_factures_impayees = len(factures_non_payees)
             
-            ratio = (enc_total / (dec_total + 1)) * 100
+            # Factures payées
+            factures_payees = self.env['account.move'].search([
+                ('move_type', '=', 'out_invoice'),
+                ('payment_state', '=', 'paid')
+            ])
+            rec.nb_factures_payees = len(factures_payees)
             
-            rec.total_encaissement = enc_total
-            rec.total_decaissement = dec_total
-            rec.balance = enc_total - dec_total
-            rec.overdue_count = len(overdue)
-            rec.overdue_amount = sum(overdue.mapped('amount_residual'))
-            rec.encaissement_ratio = round(ratio, 1)
-            
-            if ratio >= 100:
-                rec.payment_health = 'good'
-            elif ratio >= 80:
-                rec.payment_health = 'warning'
+            # Taux de recouvrement
+            total_factures = len(factures_non_payees) + len(factures_payees)
+            if total_factures > 0:
+                rec.taux_recouvrement = (rec.nb_factures_payees / total_factures) * 100
             else:
-                rec.payment_health = 'danger'
+                rec.taux_recouvrement = 100
             
-            rec.total_invoices = len(invoices)
-            rec.paid_invoices = len(invoices.filtered(lambda i: i.payment_state == 'paid'))
-            rec.partial_invoices = len(invoices.filtered(lambda i: i.payment_state == 'partial'))
-            rec.unpaid_invoices = len(invoices.filtered(lambda i: i.payment_state == 'not_paid'))
+            # Taux de retard
+            if rec.total_creances > 0:
+                rec.taux_retard = (rec.creances_retard / rec.total_creances) * 100
+            else:
+                rec.taux_retard = 0
             
-            rec.total_payments = len(enc_payments)
-            rec.cash_payments = sum(enc_payments.filtered(lambda p: p.payment_method == 'cash').mapped('amount'))
-            rec.check_payments = sum(enc_payments.filtered(lambda p: p.payment_method == 'check').mapped('amount'))
-            rec.bank_payments = sum(enc_payments.filtered(lambda p: p.payment_method == 'bank').mapped('amount'))
-
+            # Santé financière
+            if rec.taux_recouvrement >= 90 and rec.tresorerie_nette > 0:
+                rec.sante_financiere = 'excellent'
+            elif rec.taux_recouvrement >= 75 and rec.tresorerie_nette > 0:
+                rec.sante_financiere = 'bon'
+            elif rec.taux_recouvrement >= 50:
+                rec.sante_financiere = 'attention'
+            else:
+                rec.sante_financiere = 'critique'
+    
     @api.depends()
     def _compute_graph_data(self):
-        # Nettoyer les anciennes données
-        self.env['dashboard.monthly.data'].search([]).unlink()
-        self.env['dashboard.payment.method'].search([]).unlink()
-        self.env['dashboard.balance.history'].search([]).unlink()
-        
         for rec in self:
-            # Graphique 1: Données mensuelles
-            monthly_data = defaultdict(float)
-            payments = self.env['encaissement.payment'].search([('state', 'in', ['confirmed', 'paid'])])
+            today = date.today()
             
-            for p in payments:
-                month_key = p.date.strftime('%b %Y')
-                monthly_data[month_key] += p.amount
+            # 1. Encaissements mensuels (12 derniers mois)
+            rec.encaissements_mensuels_ids.unlink()
+            for i in range(11, -1, -1):
+                mois = today.replace(day=1) - timedelta(days=i*30)
+                mois_suivant = (mois.replace(day=28) + timedelta(days=4)).replace(day=1)
+                
+                encaissements_mois = self.env['encaissement.payment'].search([
+                    ('state', '=', 'paid'),
+                    ('date', '>=', mois),
+                    ('date', '<', mois_suivant)
+                ])
+                total = sum(encaissements_mois.mapped('amount'))
+                
+                self.env['dashboard.encaissements.mensuels'].create({
+                    'dashboard_id': rec.id,
+                    'mois': mois.strftime('%b %Y'),
+                    'montant': total,
+                })
             
-            months = sorted(monthly_data.keys())[-12:]
-            monthly_records = []
-            for month in months:
-                monthly_records.append(self.env['dashboard.monthly.data'].create({
-                    'name': month,
-                    'amount': monthly_data[month],
-                }).id)
-            rec.monthly_income_ids = [(6, 0, monthly_records)]
+            # 2. Répartition par mode de paiement
+            rec.repartition_paiements_ids.unlink()
+            modes = {
+                'cash': 'Espèces',
+                'check': 'Chèque',
+                'bank': 'Virement'
+            }
+            for mode, label in modes.items():
+                encaissements = self.env['encaissement.payment'].search([
+                    ('state', '=', 'paid'),
+                    ('payment_method', '=', mode)
+                ])
+                total = sum(encaissements.mapped('amount'))
+                self.env['dashboard.repartition.paiements'].create({
+                    'dashboard_id': rec.id,
+                    'mode': label,
+                    'montant': total,
+                })
             
-            # Graphique 2: Données par mode de paiement
-            method_data = {'cash': 'Espèces', 'check': 'Chèque', 'bank': 'Virement'}
-            method_records = []
-            for method, label in method_data.items():
-                total = sum(payments.filtered(lambda p: p.payment_method == method).mapped('amount'))
-                if total > 0:
-                    method_records.append(self.env['dashboard.payment.method'].create({
-                        'name': label,
-                        'amount': total,
-                    }).id)
-            rec.payment_method_ids = [(6, 0, method_records)]
+            # 3. Top 5 clients
+            rec.top_clients_ids.unlink()
+            clients_data = {}
+            encaissements = self.env['encaissement.payment'].search([('state', '=', 'paid')])
+            for enc in encaissements:
+                client_name = enc.partner_id.name
+                if client_name:
+                    clients_data[client_name] = clients_data.get(client_name, 0) + enc.amount
             
-            # Graphique 3: Historique du solde
-            running = 0
+            top_clients = sorted(clients_data.items(), key=lambda x: x[1], reverse=True)[:5]
+            for client_name, montant in top_clients:
+                self.env['dashboard.top.clients'].create({
+                    'dashboard_id': rec.id,
+                    'client_name': client_name,
+                    'montant': montant,
+                })
+            
+            # 4. Évolution trésorerie (30 derniers jours)
+            rec.evolution_tresorerie_ids.unlink()
+            running_balance = 0
             transactions = []
-            for enc in payments:
+            
+            for enc in self.env['encaissement.payment'].search([('state', '=', 'paid')]):
                 transactions.append(('income', enc.date, enc.amount))
-            for dec in self.env['supplier.payment'].search([('state', 'in', ['confirmed', 'paid'])]):
+            for dec in self.env['supplier.payment'].search([('state', '=', 'paid')]):
                 transactions.append(('expense', dec.date, dec.amount))
             
             transactions.sort(key=lambda x: x[1])
-            balance_records = []
+            
             for trans in transactions[-30:]:
                 if trans[0] == 'income':
-                    running += trans[2]
+                    running_balance += trans[2]
                 else:
-                    running -= trans[2]
-                balance_records.append(self.env['dashboard.balance.history'].create({
-                    'name': trans[1].strftime('%d/%m'),
-                    'balance': running,
-                }).id)
-            rec.balance_history_ids = [(6, 0, balance_records)]
+                    running_balance -= trans[2]
+                
+                self.env['dashboard.evolution.tresorerie'].create({
+                    'dashboard_id': rec.id,
+                    'date': trans[1].strftime('%d/%m') if trans[1] else '',
+                    'solde': running_balance,
+                })
+            
+            # 5. Alertes
+            rec.alertes_ids.unlink()
+            # Factures en retard
+            factures_retard = self.env['account.move'].search([
+                ('move_type', '=', 'out_invoice'),
+                ('invoice_date_due', '<', today),
+                ('payment_state', 'in', ['not_paid', 'partial'])
+            ])
+            for facture in factures_retard[:5]:
+                jours_retard = (today - facture.invoice_date_due).days
+                self.env['dashboard.alertes'].create({
+                    'dashboard_id': rec.id,
+                    'type': 'retard',
+                    'message': f"Facture {facture.name} - Client: {facture.partner_id.name} - Retard: {jours_retard} jours - Montant: {facture.amount_residual:,.2f} €",
+                    'niveau': 'danger' if jours_retard > 30 else 'warning',
+                })
     
     def action_refresh(self):
+        """Rafraîchir toutes les données du dashboard"""
         self._compute_kpis()
         self._compute_graph_data()
         return {
             'type': 'ir.actions.client',
             'tag': 'reload',
         }
-
-
-class DashboardMonthlyData(models.Model):
-    _name = 'dashboard.monthly.data'
-    _description = 'Données mensuelles pour graphique'
-    _rec_name = 'name'
     
-    name = fields.Char(string='Mois')
-    amount = fields.Float(string='Montant')
-
-
-class DashboardPaymentMethod(models.Model):
-    _name = 'dashboard.payment.method'
-    _description = 'Données par mode de paiement'
-    _rec_name = 'name'
+    def action_view_encaissements(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Tous les encaissements',
+            'res_model': 'encaissement.payment',
+            'view_mode': 'list,form',
+            'target': 'current',
+        }
     
-    name = fields.Char(string='Mode')
-    amount = fields.Float(string='Montant')
-
-
-class DashboardBalanceHistory(models.Model):
-    _name = 'dashboard.balance.history'
-    _description = 'Historique du solde'
-    _rec_name = 'name'
+    def action_view_decaissements(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Tous les décaissements',
+            'res_model': 'supplier.payment',
+            'view_mode': 'list,form',
+            'target': 'current',
+        }
     
-    name = fields.Char(string='Date')
-    balance = fields.Float(string='Solde')
+    def action_view_factures_impayees(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Factures impayées',
+            'res_model': 'account.move',
+            'view_mode': 'list,form',
+            'domain': [('move_type', '=', 'out_invoice'), ('payment_state', 'in', ['not_paid', 'partial'])],
+            'target': 'current',
+        }
+
+
+# ========== MODÈLES POUR LES GRAPHIQUES ==========
+
+class DashboardEncaissementsMensuels(models.Model):
+    _name = 'dashboard.encaissements.mensuels'
+    _description = 'Encaissements mensuels pour graphique'
+    
+    dashboard_id = fields.Many2one('finance.dashboard')
+    mois = fields.Char(string="Mois")
+    montant = fields.Float(string="Montant")
+
+
+class DashboardRepartitionPaiements(models.Model):
+    _name = 'dashboard.repartition.paiements'
+    _description = 'Répartition des paiements'
+    
+    dashboard_id = fields.Many2one('finance.dashboard')
+    mode = fields.Char(string="Mode")
+    montant = fields.Float(string="Montant")
+
+
+class DashboardTopClients(models.Model):
+    _name = 'dashboard.top.clients'
+    _description = 'Top clients'
+    
+    dashboard_id = fields.Many2one('finance.dashboard')
+    client_name = fields.Char(string="Client")
+    montant = fields.Float(string="Montant")
+
+
+class DashboardEvolutionTresorerie(models.Model):
+    _name = 'dashboard.evolution.tresorerie'
+    _description = 'Évolution de la trésorerie'
+    
+    dashboard_id = fields.Many2one('finance.dashboard')
+    date = fields.Char(string="Date")
+    solde = fields.Float(string="Solde")
+
+
+class DashboardAlertes(models.Model):
+    _name = 'dashboard.alertes'
+    _description = 'Alertes du dashboard'
+    
+    dashboard_id = fields.Many2one('finance.dashboard')
+    type = fields.Char(string="Type")
+    message = fields.Text(string="Message")
+    niveau = fields.Selection([
+        ('info', 'Info'),
+        ('warning', 'Attention'),
+        ('danger', 'Critique'),
+    ], string="Niveau")

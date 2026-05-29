@@ -1,5 +1,4 @@
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError, ValidationError
 from datetime import date, timedelta
 
 class AccountMove(models.Model):
@@ -71,13 +70,13 @@ class AccountMove(models.Model):
                 rec.payment_state_display = 'not_paid'
                 rec.payment_percentage = 0
     
-    @api.depends('invoice_date_due')
+    @api.depends('invoice_date_due', 'remaining_amount')
     def _compute_is_late(self):
         today = fields.Date.today()
         for rec in self:
             rec.is_late = rec.invoice_date_due and rec.invoice_date_due < today and rec.remaining_amount > 0
     
-    @api.depends('invoice_date_due')
+    @api.depends('invoice_date_due', 'remaining_amount')
     def _compute_late_days(self):
         today = fields.Date.today()
         for rec in self:
@@ -102,6 +101,19 @@ class AccountMove(models.Model):
             'view_mode': 'list,form',
             'domain': [('invoice_ids', 'in', self.id)],
             'target': 'current',
+        }
+    
+    def action_register_payment_wizard(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Enregistrer un paiement',
+            'res_model': 'payment.register.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_invoice_ids': [(6, 0, self.ids)],
+                'default_amount': self.remaining_amount,
+            }
         }
     
     def action_send_reminder_email(self):

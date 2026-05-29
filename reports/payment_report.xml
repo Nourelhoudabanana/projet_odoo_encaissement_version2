@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Rapport PDF Encaissements - TOUTES les données -->
+    <record id="report_encaissement_pdf" model="ir.actions.report">
+        <field name="name">Rapport des Encaissements</field>
+        <field name="model">encaissement.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">projet_stage_fin_etude.report_encaissement_template</field>
+        <field name="report_file">projet_stage_fin_etude.report_encaissement_template</field>
+        <field name="binding_model_id" ref="model_encaissement_payment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Rapport PDF Décaissements - TOUTES les données -->
+    <record id="report_decaissement_pdf" model="ir.actions.report">
+        <field name="name">Rapport des Décaissements</field>
+        <field name="model">supplier.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">projet_stage_fin_etude.report_decaissement_template</field>
+        <field name="report_file">projet_stage_fin_etude.report_decaissement_template</field>
+        <field name="binding_model_id" ref="model_supplier_payment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Rapport PDF Soldes Clients - TOUTES les données -->
+    <record id="report_client_balance_pdf" model="ir.actions.report">
+        <field name="name">Rapport des Soldes Clients</field>
+        <field name="model">client.balance</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">projet_stage_fin_etude.report_client_balance_template</field>
+        <field name="report_file">projet_stage_fin_etude.report_client_balance_template</field>
+        <field name="binding_model_id" ref="model_client_balance"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

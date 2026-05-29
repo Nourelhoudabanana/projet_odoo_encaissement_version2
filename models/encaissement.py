@@ -33,6 +33,7 @@ class EncaissementPayment(models.Model):
     
     check_number = fields.Char(string='Numéro de Chèque')
     bank_reference = fields.Char(string='Référence Bancaire')
+    bank_account = fields.Char(string='Compte bancaire source')
     
     # ========== ÉTAT ==========
     state = fields.Selection([
@@ -57,10 +58,10 @@ class EncaissementPayment(models.Model):
             if rec.amount <= 0:
                 raise ValidationError(_("Le montant doit être supérieur à 0"))
     
-    @api.depends('amount', 'invoice_ids', 'invoice_ids.amount_residual')
+    @api.depends('amount', 'invoice_ids', 'invoice_ids.remaining_amount')
     def _compute_allocated_amount(self):
         for rec in self:
-            total_invoice_amount = sum(rec.invoice_ids.mapped('amount_residual')) if rec.invoice_ids else 0
+            total_invoice_amount = sum(rec.invoice_ids.mapped('remaining_amount')) if rec.invoice_ids else 0
             rec.allocated_amount = min(rec.amount, total_invoice_amount)
             rec.remaining_to_allocate = rec.amount - rec.allocated_amount
     
@@ -86,7 +87,7 @@ class EncaissementPayment(models.Model):
             if not rec.invoice_ids:
                 raise UserError(_("Veuillez sélectionner au moins une facture à payer"))
             
-            total_invoice_amount = sum(rec.invoice_ids.mapped('amount_residual'))
+            total_invoice_amount = sum(rec.invoice_ids.mapped('remaining_amount'))
             if rec.amount > total_invoice_amount:
                 raise UserError(_(
                     f"Le montant du paiement ({rec.amount} €) dépasse le total dû des factures sélectionnées ({total_invoice_amount} €)"
@@ -102,18 +103,19 @@ class EncaissementPayment(models.Model):
             
             # Mettre à jour chaque facture liée
             for invoice in rec.invoice_ids:
-                total_residual = sum(rec.invoice_ids.mapped('amount_residual'))
+                total_residual = sum(rec.invoice_ids.mapped('remaining_amount'))
                 if total_residual > 0:
-                    payment_share = (invoice.amount_residual / total_residual) * rec.amount
+                    payment_share = (invoice.remaining_amount / total_residual) * rec.amount
                 else:
                     payment_share = rec.amount / len(rec.invoice_ids) if rec.invoice_ids else 0
                 
                 invoice.write({
                     'paid_amount': invoice.paid_amount + payment_share
                 })
-                invoice.write({
-                    'payment_ids': [(4, rec.id)]
-                })
+                if rec not in invoice.payment_ids:
+                    invoice.write({
+                        'payment_ids': [(4, rec.id)]
+                    })
                 invoice.message_post(body=f"💰 Paiement reçu : {payment_share:.2f} € (Réf: {rec.reference})")
             
             rec.state = 'paid'
@@ -121,19 +123,25 @@ class EncaissementPayment(models.Model):
             
             for invoice in rec.invoice_ids:
                 invoice.action_update_payment_state()
+            
+            # Mettre à jour le flux de trésorerie
+            self.env['finance.cash.flow'].refresh_flow()
     
     def action_cancel(self):
         for rec in self:
             if rec.state == 'paid':
                 for invoice in rec.invoice_ids:
                     invoice.write({
-                        'paid_amount': invoice.paid_amount - rec.amount
+                        'paid_amount': max(0, invoice.paid_amount - rec.amount)
                     })
                     invoice.message_post(body=f"❌ Paiement annulé : {rec.amount} € (Réf: {rec.reference})")
                 rec.state = 'cancel'
                 rec.message_post(body=f"❌ Paiement annulé - Montant: {rec.amount} €")
             else:
                 rec.state = 'cancel'
+            
+            # Mettre à jour le flux de trésorerie
+            self.env['finance.cash.flow'].refresh_flow()
     
     def action_view_invoices(self):
         return {
@@ -146,11 +154,12 @@ class EncaissementPayment(models.Model):
         }
     
     def action_print_receipt(self):
-        return self.env.ref('projet_fin_etude.report_payment_receipt').report_action(self)
+        """Imprimer le reçu de paiement"""
+        return self.env.ref('projet_stage_fin_etude.report_payment_receipt').report_action(self)
     
     def action_send_receipt_by_email(self):
         """Envoyer le reçu par email"""
-        template = self.env.ref('projet_fin_etude.email_receipt_template', False)
+        template = self.env.ref('projet_stage_fin_etude.email_receipt_template', False)
         if template:
             template.send_mail(self.id, force_send=True)
         return True

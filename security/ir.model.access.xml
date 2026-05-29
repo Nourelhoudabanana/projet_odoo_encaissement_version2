@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        
+        <!-- ============================================== -->
+        <!-- ENCAISSEMENTS                                   -->
+        <!-- ============================================== -->
+        <record id="access_encaissement_admin" model="ir.model.access">
+            <field name="name">encaissement.admin</field>
+            <field name="model_id" ref="model_encaissement_payment"/>
+            <field name="group_id" ref="group_finance_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_encaissement_comptable" model="ir.model.access">
+            <field name="name">encaissement.comptable</field>
+            <field name="model_id" ref="model_encaissement_payment"/>
+            <field name="group_id" ref="group_finance_comptable"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="access_encaissement_direction" model="ir.model.access">
+            <field name="name">encaissement.direction</field>
+            <field name="model_id" ref="model_encaissement_payment"/>
+            <field name="group_id" ref="group_finance_direction"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- ============================================== -->
+        <!-- DECAISSEMENTS                                  -->
+        <!-- ============================================== -->
+        <record id="access_supplier_admin" model="ir.model.access">
+            <field name="name">supplier.admin</field>
+            <field name="model_id" ref="model_supplier_payment"/>
+            <field name="group_id" ref="group_finance_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_supplier_comptable" model="ir.model.access">
+            <field name="name">supplier.comptable</field>
+            <field name="model_id" ref="model_supplier_payment"/>
+            <field name="group_id" ref="group_finance_comptable"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="access_supplier_direction" model="ir.model.access">
+            <field name="name">supplier.direction</field>
+            <field name="model_id" ref="model_supplier_payment"/>
+            <field name="group_id" ref="group_finance_direction"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- ============================================== -->
+        <!-- DASHBOARD                                      -->
+        <!-- ============================================== -->
+        <record id="access_dashboard_admin" model="ir.model.access">
+            <field name="name">dashboard.admin</field>
+            <field name="model_id" ref="model_finance_dashboard"/>
+            <field name="group_id" ref="group_finance_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_dashboard_comptable" model="ir.model.access">
+            <field name="name">dashboard.comptable</field>
+            <field name="model_id" ref="model_finance_dashboard"/>
+            <field name="group_id" ref="group_finance_comptable"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_dashboard_direction" model="ir.model.access">
+            <field name="name">dashboard.direction</field>
+            <field name="model_id" ref="model_finance_dashboard"/>
+            <field name="group_id" ref="group_finance_direction"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- ============================================== -->
+        <!-- CASH FLOW                                      -->
+        <!-- ============================================== -->
+        <record id="access_cash_flow_admin" model="ir.model.access">
+            <field name="name">cash.flow.admin</field>
+            <field name="model_id" ref="model_finance_cash_flow"/>
+            <field name="group_id" ref="group_finance_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_cash_flow_comptable" model="ir.model.access">
+            <field name="name">cash.flow.comptable</field>
+            <field name="model_id" ref="model_finance_cash_flow"/>
+            <field name="group_id" ref="group_finance_comptable"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_cash_flow_direction" model="ir.model.access">
+            <field name="name">cash.flow.direction</field>
+            <field name="model_id" ref="model_finance_cash_flow"/>
+            <field name="group_id" ref="group_finance_direction"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- ============================================== -->
+        <!-- RAPPROCHEMENTS                                 -->
+        <!-- ============================================== -->
+        <record id="access_reconciliation_admin" model="ir.model.access">
+            <field name="name">reconciliation.admin</field>
+            <field name="model_id" ref="model_finance_reconciliation"/>
+            <field name="group_id" ref="group_finance_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_reconciliation_comptable" model="ir.model.access">
+            <field name="name">reconciliation.comptable</field>
+            <field name="model_id" ref="model_finance_reconciliation"/>
+            <field name="group_id" ref="group_finance_comptable"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="access_reconciliation_direction" model="ir.model.access">
+            <field name="name">reconciliation.direction</field>
+            <field name="model_id" ref="model_finance_reconciliation"/>
+            <field name="group_id" ref="group_finance_direction"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- ============================================== -->
+        <!-- ALERTES                                        -->
+        <!-- ============================================== -->
+        <record id="access_payment_alert_admin" model="ir.model.access">
+            <field name="name">alert.admin</field>
+            <field name="model_id" ref="model_payment_alert"/>
+            <field name="group_id" ref="group_finance_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_payment_alert_comptable" model="ir.model.access">
+            <field name="name">alert.comptable</field>
+            <field name="model_id" ref="model_payment_alert"/>
+            <field name="group_id" ref="group_finance_comptable"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_payment_alert_direction" model="ir.model.access">
+            <field name="name">alert.direction</field>
+            <field name="model_id" ref="model_payment_alert"/>
+            <field name="group_id" ref="group_finance_direction"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- ============================================== -->
+        <!-- WIZARD                                        -->
+        <!-- ============================================== -->
+        <record id="access_wizard_admin" model="ir.model.access">
+            <field name="name">wizard.admin</field>
+            <field name="model_id" ref="model_payment_register_wizard"/>
+            <field name="group_id" ref="group_finance_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_wizard_comptable" model="ir.model.access">
+            <field name="name">wizard.comptable</field>
+            <field name="model_id" ref="model_payment_register_wizard"/>
+            <field name="group_id" ref="group_finance_comptable"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- ============================================== -->
+        <!-- HISTORIQUE TRANSACTIONS                        -->
+        <!-- ============================================== -->
+        <record id="access_transaction_history_admin" model="ir.model.access">
+            <field name="name">history.admin</field>
+            <field name="model_id" ref="model_transaction_history"/>
+            <field name="group_id" ref="group_finance_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_transaction_history_comptable" model="ir.model.access">
+            <field name="name">history.comptable</field>
+            <field name="model_id" ref="model_transaction_history"/>
+            <field name="group_id" ref="group_finance_comptable"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_transaction_history_direction" model="ir.model.access">
+            <field name="name">history.direction</field>
+            <field name="model_id" ref="model_transaction_history"/>
+            <field name="group_id" ref="group_finance_direction"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- ============================================== -->
+        <!-- SOLDES CLIENTS                                 -->
+        <!-- ============================================== -->
+        <record id="access_client_balance_admin" model="ir.model.access">
+            <field name="name">balance.admin</field>
+            <field name="model_id" ref="model_client_balance"/>
+            <field name="group_id" ref="group_finance_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_client_balance_comptable" model="ir.model.access">
+            <field name="name">balance.comptable</field>
+            <field name="model_id" ref="model_client_balance"/>
+            <field name="group_id" ref="group_finance_comptable"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_client_balance_direction" model="ir.model.access">
+            <field name="name">balance.direction</field>
+            <field name="model_id" ref="model_client_balance"/>
+            <field name="group_id" ref="group_finance_direction"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- ============================================== -->
+        <!-- DONNEES GRAPHIQUES DASHBOARD                   -->
+        <!-- ============================================== -->
+        <record id="access_dashboard_monthly_admin" model="ir.model.access">
+            <field name="name">monthly.admin</field>
+            <field name="model_id" ref="model_dashboard_monthly_data"/>
+            <field name="group_id" ref="group_finance_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_dashboard_monthly_comptable" model="ir.model.access">
+            <field name="name">monthly.comptable</field>
+            <field name="model_id" ref="model_dashboard_monthly_data"/>
+            <field name="group_id" ref="group_finance_comptable"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_dashboard_payment_admin" model="ir.model.access">
+            <field name="name">payment.admin</field>
+            <field name="model_id" ref="model_dashboard_payment_method"/>
+            <field name="group_id" ref="group_finance_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_dashboard_payment_comptable" model="ir.model.access">
+            <field name="name">payment.comptable</field>
+            <field name="model_id" ref="model_dashboard_payment_method"/>
+            <field name="group_id" ref="group_finance_comptable"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_dashboard_balance_admin" model="ir.model.access">
+            <field name="name">balance.admin</field>
+            <field name="model_id" ref="model_dashboard_balance_history"/>
+            <field name="group_id" ref="group_finance_admin"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="access_dashboard_balance_comptable" model="ir.model.access">
+            <field name="name">balance.comptable</field>
+            <field name="model_id" ref="model_dashboard_balance_history"/>
+            <field name="group_id" ref="group_finance_comptable"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

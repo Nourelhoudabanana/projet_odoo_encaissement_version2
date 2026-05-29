@@ -8,5 +8,5 @@ from . import payment_alert
 from . import payment_reconciliation_wizard
 from . import transaction_history
 from . import client_balance
-from . import report
 from . import scheduled_actions
+from . import traceability_log

@@ -7,6 +7,7 @@ _logger = logging.getLogger(__name__)
 class ScheduledActions(models.Model):
     _name = 'scheduled.actions'
     _description = 'Actions automatisées'
+    _transient = True
 
     @api.model
     def check_overdue_invoices_daily(self):
@@ -18,17 +19,17 @@ class ScheduledActions(models.Model):
         # Factures en retard
         overdue_invoices = self.env['account.move'].search([
             ('move_type', '=', 'out_invoice'),
-            ('payment_state', 'in', ['not_paid', 'partial']),
-            ('invoice_date_due', '<', today),
+            ('is_late', '=', True),
             ('remaining_amount', '>', 0)
         ])
         
         alerts_created = 0
         for invoice in overdue_invoices:
-            # Vérifier si une alerte existe déjà
+            # Vérifier si une alerte existe déjà pour cette facture (dans les 7 derniers jours)
             existing = self.env['payment.alert'].search([
                 ('invoice_id', '=', invoice.id),
-                ('state', 'in', ['new', 'read'])
+                ('state', 'in', ['new', 'read']),
+                ('date', '>=', today - timedelta(days=7))
             ], limit=1)
             
             if not existing:
@@ -45,7 +46,10 @@ class ScheduledActions(models.Model):
                 
                 # Envoyer un rappel par email pour les retards > 15 jours
                 if days_late > 15:
-                    invoice.action_send_reminder_email()
+                    try:
+                        invoice.action_send_reminder_email()
+                    except Exception as e:
+                        _logger.warning(f"Erreur envoi email: {e}")
         
         _logger.info(f"✅ Création de {alerts_created} alertes pour factures en retard")
         return alerts_created
@@ -59,22 +63,30 @@ class ScheduledActions(models.Model):
         # Factures qui seront dues dans 7 jours
         soon_due = self.env['account.move'].search([
             ('move_type', '=', 'out_invoice'),
-            ('payment_state', 'in', ['not_paid', 'partial']),
+            ('payment_state_display', 'in', ['not_paid', 'partial']),
             ('invoice_date_due', '=', today + timedelta(days=7)),
             ('remaining_amount', '>', 0)
         ])
         
         reminders_sent = 0
         for invoice in soon_due:
-            self.env['payment.alert'].create({
-                'title': f'Rappel - Échéance proche - {invoice.name}',
-                'description': f'La facture {invoice.name} arrive à échéance le {invoice.invoice_date_due}. Montant restant : {invoice.remaining_amount:.2f} €',
-                'invoice_id': invoice.id,
-                'partner_id': invoice.partner_id.id,
-                'amount_due': invoice.remaining_amount,
-                'alert_type': 'reminder',
-            })
-            reminders_sent += 1
+            # Vérifier si un rappel a déjà été envoyé récemment
+            existing = self.env['payment.alert'].search([
+                ('invoice_id', '=', invoice.id),
+                ('alert_type', '=', 'reminder'),
+                ('date', '>=', today - timedelta(days=30))
+            ], limit=1)
+            
+            if not existing:
+                self.env['payment.alert'].create({
+                    'title': f'Rappel - Échéance proche - {invoice.name}',
+                    'description': f'La facture {invoice.name} arrive à échéance le {invoice.invoice_date_due}. Montant restant : {invoice.remaining_amount:.2f} €',
+                    'invoice_id': invoice.id,
+                    'partner_id': invoice.partner_id.id,
+                    'amount_due': invoice.remaining_amount,
+                    'alert_type': 'reminder',
+                })
+                reminders_sent += 1
         
         _logger.info(f"✅ {reminders_sent} rappels envoyés")
         return reminders_sent
@@ -95,7 +107,7 @@ class ScheduledActions(models.Model):
             invoices = self.env['account.move'].search([
                 ('move_type', '=', 'out_invoice'),
                 ('partner_id', '=', payment.partner_id.id),
-                ('payment_state', 'in', ['not_paid', 'partial']),
+                ('payment_state_display', 'in', ['not_paid', 'partial']),
                 ('remaining_amount', '>', 0)
             ], order='invoice_date_due asc')
             

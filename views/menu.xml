@@ -1,76 +1,145 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- ROOT -->
+    <!-- ================================================ -->
+    <!-- MENU RACINE FINANCE                              -->
+    <!-- ================================================ -->
     <menuitem id="menu_finance_root"
               name="Finance"
               sequence="10"
-              web_icon="projet_fin_etude,static/description/icon.png"/>
+              web_icon="projet_stage_fin_etude,static/description/icon.png"/>
 
-    <!-- DASHBOARD -->
+    <!-- ================================================ -->
+    <!-- 1. TABLEAU DE BORD - Réservé Comptable + Admin + Direction -->
+    <!-- ================================================ -->
     <menuitem id="menu_finance_dashboard"
               name="Tableau de Bord"
               parent="menu_finance_root"
               action="action_finance_dashboard"
-              sequence="1"/>
+              groups="group_finance_comptable,group_finance_admin,group_finance_direction"
+              sequence="10"/>
 
-    <!-- ENCASHMENTS -->
+    <!-- ================================================ -->
+    <!-- 2. ENCAISSEMENTS - Comptable + Admin uniquement -->
+    <!-- ================================================ -->
     <menuitem id="menu_finance_encaissement_root"
               name="Encaissements"
               parent="menu_finance_root"
-              sequence="2"/>
+              groups="group_finance_comptable,group_finance_admin"
+              sequence="20"/>
 
     <menuitem id="menu_finance_encaissement_list"
               name="Tous les encaissements"
               parent="menu_finance_encaissement_root"
               action="action_encaissement"
-              sequence="1"/>
+              groups="group_finance_comptable,group_finance_admin"
+              sequence="10"/>
 
-    <!-- DECAISSMENTS -->
+    <!-- ================================================ -->
+    <!-- 3. DECAISSEMENTS - Comptable + Admin uniquement -->
+    <!-- ================================================ -->
     <menuitem id="menu_finance_decaissement_root"
               name="Décaissements"
               parent="menu_finance_root"
-              sequence="3"/>
+              groups="group_finance_comptable,group_finance_admin"
+              sequence="30"/>
 
     <menuitem id="menu_finance_decaissement_list"
               name="Tous les décaissements"
               parent="menu_finance_decaissement_root"
               action="action_supplier_payment"
-              sequence="1"/>
+              groups="group_finance_comptable,group_finance_admin"
+              sequence="10"/>
 
-    <!-- CASH FLOW -->
-    <menuitem id="menu_cashflow"
-              name="Flux de Trésorerie"
+    <!-- ================================================ -->
+    <!-- 4. SUIVI DES FACTURES CLIENTS - Comptable + Admin -->
+    <!-- ================================================ -->
+    <menuitem id="menu_finance_invoices"
+              name="Factures Clients"
               parent="menu_finance_root"
-              action="action_cash_flow"
-              sequence="4"/>
+              action="account.action_move_out_invoice_type"
+              groups="group_finance_comptable,group_finance_admin"
+              sequence="40"/>
 
-    <!-- RECONCILIATION -->
+    <!-- ================================================ -->
+    <!-- 5. RAPPROCHEMENT - Comptable + Admin -->
+    <!-- ================================================ -->
     <menuitem id="menu_reconciliation"
               name="Rapprochements"
               parent="menu_finance_root"
               action="action_reconciliation"
-              sequence="5"/>
+              groups="group_finance_comptable,group_finance_admin"
+              sequence="50"/>
 
-    <!-- ALERTS -->
-    <menuitem id="menu_alerts"
-              name="Alertes"
-              parent="menu_finance_root"
-              action="action_payment_alert"
-              sequence="6"/>
-
-    <!-- HISTORIQUE TRANSACTIONS -->
-    <menuitem id="menu_transaction_history"
-              name="Historique transactions"
-              parent="menu_finance_root"
-              action="action_transaction_history"
-              sequence="7"/>
-
-    <!-- SOLDES CLIENTS -->
+    <!-- ================================================ -->
+    <!-- 6. SOLDES CLIENTS - Comptable + Admin + Direction (lecture) -->
+    <!-- ================================================ -->
     <menuitem id="menu_client_balance"
               name="Soldes Clients"
               parent="menu_finance_root"
               action="action_client_balance"
-              sequence="8"/>
+              groups="group_finance_comptable,group_finance_admin,group_finance_direction"
+              sequence="60"/>
+
+    <!-- ================================================ -->
+    <!-- 7. HISTORIQUE DES TRANSACTIONS - Tous -->
+    <!-- ================================================ -->
+    <menuitem id="menu_transaction_history"
+              name="Historique Transactions"
+              parent="menu_finance_root"
+              action="action_transaction_history"
+              groups="group_finance_comptable,group_finance_admin,group_finance_direction"
+              sequence="70"/>
+
+    <!-- ================================================ -->
+    <!-- 8. ALERTES - Comptable + Admin -->
+    <!-- ================================================ -->
+    <menuitem id="menu_alerts"
+              name="Alertes Retard"
+              parent="menu_finance_root"
+              action="action_payment_alert"
+              groups="group_finance_comptable,group_finance_admin"
+              sequence="80"/>
+
+    <!-- ================================================ -->
+    <!-- 9. FLUX DE TRÉSORERIE - Comptable + Admin -->
+    <!-- ================================================ -->
+    <menuitem id="menu_cashflow"
+              name="Flux de Trésorerie"
+              parent="menu_finance_root"
+              action="action_cash_flow"
+              groups="group_finance_comptable,group_finance_admin"
+              sequence="90"/>
+
+    <!-- ================================================ -->
+    <!-- 10. RAPPORTS - Comptable + Admin -->
+    <!-- ================================================ -->
+    <menuitem id="menu_reports_root"
+              name="Rapports"
+              parent="menu_finance_root"
+              groups="group_finance_comptable,group_finance_admin"
+              sequence="100"/>
+
+    <!-- Chaque rapport doit avoir un ID correspondant à l'action report -->
+    <menuitem id="menu_report_encaissements"
+              name="Rapport des Encaissements"
+              parent="menu_reports_root"
+              action="report_encaissement_pdf"
+              groups="group_finance_comptable,group_finance_admin"
+              sequence="10"/>
+
+    <menuitem id="menu_report_decaissements"
+              name="Rapport des Décaissements"
+              parent="menu_reports_root"
+              action="report_decaissement_pdf"
+              groups="group_finance_comptable,group_finance_admin"
+              sequence="20"/>
+
+    <menuitem id="menu_report_soldes"
+              name="Rapport des Soldes Clients"
+              parent="menu_reports_root"
+              action="report_client_balance_pdf"
+              groups="group_finance_comptable,group_finance_admin"
+              sequence="30"/>
 
 </odoo>
